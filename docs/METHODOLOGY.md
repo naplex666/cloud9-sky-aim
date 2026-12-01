@@ -70,11 +70,29 @@ Pemakaian yang benar-benar terjadi (25 Nov 2026):
   memori — jadi inspeksi headless yang dipakai. Folder `.idea` / `.junie`
   **sengaja tidak dibuat palsu**; folder itu di-commit hanya begitu
   WebStorm GUI benar-benar dipakai.
-- **Kode trial Devpost** (All Products Pack + AI Ultimate, 2 bulan) belum
-  sampai saat dokumen ini ditulis — dikirim email maksimal 5 hari kerja
-  sesudah pendaftaran 25 Nov 2026 (s.d. ~2 Des). Begitu sampai, proyek
-  dibuka di GUI WebStorm untuk polish lanjutan.
-- **Junie dan JetBrains Air belum dipakai** — tidak diklaim di mana pun.
+- **Kode trial Devpost ditebus 1 Des 2026** — All Products Pack + AI
+  Ultimate (2 bulan, aktif s.d. 1 Feb 2027) di akun JetBrains
+  pojokkanan29@gmail.com, tanpa pembayaran.
+- **Junie CLI 26.11.3 dipakai untuk polish nyata 1 Des 2026** (branch
+  `junie-polish`, build v6): Junie me-review `game.js`, `styles.css`,
+  `index.html` dan menerapkan perbaikan kecil yang terverifikasi — timer
+  game-over basi yang bisa dobel-tampil, posisi menara saat resize,
+  render blok yang sangat sempit, HUD sesudah reset leaderboard;
+  aksesibilitas: `aria-pressed` di tombol mute, pengumuman game-over
+  lewat live region, manajemen fokus (judul game-over / tombol mulai),
+  HUD `inert` di luar permainan; kontrol keyboard yang lebih aman
+  (abaikan tombol berulang dan modifier, hormati kontrol native saat
+  fokus di tombol/input); zoom diaktifkan kembali, kontras tombol
+  diperbaiki (primer 6.16:1, sekunder 4.97:1), layout sempit dan scroll
+  overlay diperbaiki. Semua perubahan diverifikasi: `node --check`,
+  5 kelompok tes perilaku Junie lolos, dan smoke test Playwright
+  independen (13 cek: skor, HUD, mute, game-over, fokus, kembali ke
+  menu) lolos tanpa error JS. Satu regresi dari Junie sempat ketemu di
+  smoke test — Spasi mati sesudah klik mute (fokus tertinggal di tombol)
+  — diperbaiki manual (blur tombol mute sesudah klik) lalu smoke test
+  diulang sampai lolos. Mekanik dan skor tidak berubah; tanpa dependensi
+  baru. Air **tidak** dipakai: Air browser belum tersedia untuk akses
+  personal (cuma Teams perusahaan) dan tidak diklaim.
 - Build produksi ini ditulis sebagai vanilla HTML/CSS/JS tanpa build step,
   jadi pindah ke WebStorm nanti tidak butuh perubahan arsitektur apa pun.
 

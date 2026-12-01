@@ -37,6 +37,7 @@ const canvas = $("game");
 const ctx = canvas.getContext("2d");
 const hudScore = $("hud-score"), hudHeight = $("hud-height"),
       hudPerfect = $("hud-perfect"), hudBest = $("hud-best");
+const hud = $("hud"), gameStatus = $("game-status");
 const btnMute = $("btn-mute"), btnMenu = $("btn-menu");
 const screenAttract = $("screen-attract"), screenOver = $("screen-over");
 const finalScore = $("final-score"), finalDetail = $("final-detail");
@@ -54,7 +55,10 @@ function hidePlayHint() { if (playHint) playHint.classList.add("hidden"); }
 let audioCtx = null;
 let muted = false;
 try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (e) { muted = false; }
-function paintMute() { btnMute.innerHTML = muted ? "&#128263;" : "&#128266;"; }
+function paintMute() {
+  btnMute.innerHTML = muted ? "&#128263;" : "&#128266;";
+  btnMute.setAttribute("aria-pressed", String(muted));
+}
 function ensureAudio() {
   if (!audioCtx) { try { const AC = window.AudioContext || window["webkitAudioContext"]; audioCtx = AC ? new AC() : null; } catch (e) { audioCtx = null; } }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -75,6 +79,7 @@ const sfxPerfect = () => { beep(660, 90, "sine", 0.12); setTimeout(() => beep(88
 const sfxOver = () => { beep(220, 220, "sawtooth", 0.08); setTimeout(() => beep(147, 320, "sawtooth", 0.08), 160); };
 btnMute.addEventListener("click", (e) => {
   e.stopPropagation();
+  btnMute.blur(); // lepas fokus: Spasi tetap jadi tombol drop sesudah bisukan suara
   muted = !muted;
   try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (err) { /* abaikan */ }
   paintMute();
@@ -169,7 +174,7 @@ let camY = 0, camTarget = 0;
 let shakeT = 0, shakeMag = 0;
 let savedThisRun = false;
 let fpsEMA = 60, lastT = 0;
-let boothTimer = null, boothLeft = BOOTH_TIMEOUT_S;
+let boothTimer = null, boothLeft = BOOTH_TIMEOUT_S, gameOverTimer = null;
 
 /* Awan parallax: dua lapis (jauh lambat, dekat cepat). */
 const clouds = [];
@@ -189,6 +194,7 @@ function curSpeed() { return Math.min(SPEED_MAX, BLOCK_SPEED_START + height * SP
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
+  const oldH = H;
   W = Math.max(280, rect.width);
   H = Math.max(420, rect.height);
   DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -196,24 +202,40 @@ function resize() {
   canvas.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const gy = ground();
-  for (let i = 0; i < tower.length; i++) tower[i].y = gy - BLOCK_H * (i + 1);
-  if (moving) moving.y = topY() - BLOCK_H - 4;
+  if (tower.length) {
+    const shiftX = Math.max(0, Math.min(tower[0].x, W - tower[0].w)) - tower[0].x;
+    for (let i = 0; i < tower.length; i++) {
+      tower[i].x += shiftX;
+      tower[i].y = gy - BLOCK_H * (i + 1);
+    }
+    if (moving) {
+      moving.x = Math.max(0, Math.min(moving.x + shiftX, W - moving.w));
+      moving.y = topY() - BLOCK_H - 4;
+    }
+    camY = Math.min(0, camY + H - oldH);
+    camTarget = Math.min(0, topY() - H * CAMERA_ANCHOR);
+  }
 }
 window.addEventListener("resize", resize);
 
 /* ---------- Alur layar ---------- */
 function showAttract() {
   stopBoothTimer();
+  clearTimeout(gameOverTimer); gameOverTimer = null;
   state = "attract";
   score = 0; height = 0; perfectStreak = 0;
+  hud.inert = true;
+  gameStatus.textContent = "";
   hidePlayHint();
   screenOver.classList.add("hidden");
   screenAttract.classList.remove("hidden");
   renderAllBoards();
   updateHud();
+  btnStart.focus();
 }
 function newGame() {
   stopBoothTimer();
+  clearTimeout(gameOverTimer); gameOverTimer = null;
   tower = []; falling = []; particles = []; popups = [];
   score = 0; height = 0; perfectCount = 0; perfectStreak = 0; maxPerfectStreak = 0;
   camY = 0; camTarget = 0; shakeT = 0;
@@ -224,6 +246,8 @@ function newGame() {
   state = "playing";
   screenAttract.classList.add("hidden");
   screenOver.classList.add("hidden");
+  hud.inert = false;
+  gameStatus.textContent = "";
   showPlayHint();
   updateHud();
 }
@@ -293,7 +317,7 @@ function drop() {
     recordBest(score);
     hidePlayHint();
     updateHud();
-    setTimeout(showGameOver, 650);
+    gameOverTimer = setTimeout(showGameOver, 650);
     return;
   }
 
@@ -332,6 +356,7 @@ function drop() {
 }
 
 function showGameOver() {
+  gameOverTimer = null;
   if (state !== "over") return;
   recordBest(score);
   finalScore.textContent = score;
@@ -342,8 +367,10 @@ function showGameOver() {
   initialsInput.value = "";
   renderAllBoards();
   screenOver.classList.remove("hidden");
+  hud.inert = true;
+  gameStatus.textContent = "Game over. Skor " + score + ". " + finalDetail.textContent;
   startBoothTimer();
-  btnAgain.focus();
+  $("over-title").focus();
 }
 
 /* ---------- Input: satu tombol ---------- */
@@ -355,14 +382,19 @@ canvas.addEventListener("pointerdown", (e) => {
 // Interaksi apa pun di layar hasil (tombol, input) mengulang hitung mundur booth.
 document.addEventListener("pointerdown", () => pokeBoothTimer());
 window.addEventListener("keydown", (e) => {
-  if (e.code !== "Space" && e.code !== "Enter") return;
-  if (document.activeElement === initialsInput) return; // biarkan ketik inisial
-  if (document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
-  e.preventDefault();
+  if (BOARD_MODE) return;
   pokeBoothTimer();
+  if (e.code !== "Space" && e.code !== "Enter") return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const active = document.activeElement;
+  if (active && (/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(active.tagName) || active.isContentEditable)) return;
+  if (state !== "attract" && state !== "playing") return;
+  e.preventDefault();
+  if (e.repeat) return;
   if (state === "attract") { ensureAudio(); newGame(); }
   else if (state === "playing") drop();
 });
+initialsInput.addEventListener("input", pokeBoothTimer);
 function clickBlur(fn) {
   return (e) => { e.currentTarget.blur(); fn(); };
 }
@@ -404,6 +436,7 @@ function bindReset(btn) {
       disarmReset(btn);
       clearBoards();
       renderAllBoards();
+      updateHud();
       return;
     }
     disarmReset($("btn-reset-attract"));
@@ -458,7 +491,7 @@ function drawBlock(b, i, isMoving) {
   rr(b.x, sy, b.w, BLOCK_H, 5);
   ctx.fill();
   ctx.fillStyle = "rgba(255,255,255,0.35)";
-  ctx.fillRect(b.x + 4, sy + 3, b.w - 8, 4);
+  if (b.w > 8) ctx.fillRect(b.x + 4, sy + 3, b.w - 8, 4);
   ctx.strokeStyle = isMoving ? "#FFC53D" : "rgba(11,30,58,0.45)";
   ctx.lineWidth = isMoving ? 2 : 1;
   ctx.stroke();

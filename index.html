@@ -2,10 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sky Stack — Cloud9 Booth Game</title>
 <meta name="description" content="Sky Stack: mini game booth Cloud9. Satu tombol, timing sempurna, menara setinggi langit. Skor tersimpan lokal, tanpa Wi-Fi.">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -17,16 +17,17 @@
   <div id="game-wrap">
     <canvas id="game" width="520" height="620" aria-label="Arena Sky Stack"></canvas>
 
-    <div id="hud">
+    <div id="hud" inert>
       <div class="stat"><div class="label">SKOR</div><div class="value" id="hud-score">0</div></div>
       <div class="stat"><div class="label">TINGGI</div><div class="value" id="hud-height">0</div></div>
       <div class="stat"><div class="label">PERFECT</div><div class="value small" id="hud-perfect">0&times;</div></div>
       <div class="stat"><div class="label">BEST</div><div class="value small" id="hud-best">0</div></div>
       <button id="btn-menu" class="hud-btn" type="button" aria-label="Kembali ke menu">MENU</button>
-      <button id="btn-mute" class="hud-btn" type="button" aria-label="Suara">&#128266;</button>
+      <button id="btn-mute" class="hud-btn" type="button" aria-label="Bisukan suara" aria-pressed="false">&#128266;</button>
     </div>
 
     <div id="play-hint" class="hidden">Ketuk / klik / Spasi untuk menjatuhkan blok!</div>
+    <div id="game-status" class="sr-only" role="status"></div>
 
     <div id="screen-attract" class="overlay">
       <div class="cloud" aria-hidden="true">&#9729;&#65039;</div>
@@ -47,7 +48,7 @@
     </div>
 
     <div id="screen-over" class="overlay hidden">
-      <h2>GAME <span class="sky">OVER</span></h2>
+      <h2 id="over-title" tabindex="-1">GAME <span class="sky">OVER</span></h2>
       <div class="big-score" id="final-score">0</div>
       <p class="sub" id="final-detail">Tinggi 0 lantai &middot; Perfect 0</p>
       <p class="sub booth-only" id="booth-countdown"></p>
@@ -97,8 +98,8 @@
   <p class="sub">Refresh otomatis tiap 2 detik &middot; tersimpan lokal, tanpa Wi-Fi.</p>
 </section>
 
-<footer>Cloud9 x JetBrains: Sky&rsquo;s The Limit &middot; Kategori 3 Event Mini Game &middot; Nama &amp; aset original, tanpa aset Riot Games. &middot; build v5</footer>
+<footer>Cloud9 x JetBrains: Sky&rsquo;s The Limit &middot; Kategori 3 Event Mini Game &middot; Nama &amp; aset original, tanpa aset Riot Games. &middot; build v6</footer>
 
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
