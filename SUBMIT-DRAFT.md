@@ -55,12 +55,15 @@ Booth mode auto-resets after 15 s of no input. No server, no Wi-Fi needed.
   inspeksi ada di docs/WEBSTORM-INSPECT-REPORT.txt. GUI WebStorm sempat dibuka
   (dialog User Agreement muncul) tapi prosesnya mati 2x sesudah klik Continue
   di VM ini — diduga kehabisan memori; jalur headless yang dipakai.
-- Kode trial Devpost (All Products Pack + AI Ultimate, 2 bulan) BELUM sampai —
-  dikirim email maks 5 hari kerja sesudah daftar 25 Nov (s.d. ~2 Des). Begitu
-  sampai, proyek dibuka di GUI WebStorm untuk polish lanjutan + Junie/Air.
-- Junie dan JetBrains Air BELUM dipakai — JANGAN klaim di Devpost/video.
-  Tulis di Devpost: "Analyzed and polished with JetBrains WebStorm
-  (built-in code inspections, headless inspect.sh)".
+- Kode trial Devpost (All Products Pack + AI Ultimate, 2 bulan) DIREDEEM
+  1 Des 2026 — aktif s.d. 1 Feb 2027, akun pojokkanan29@gmail.com.
+- **Junie CLI 26.11.3 DIPAKAI untuk polish build v6 (1 Des 2026)** — review
+  + perbaikan di branch `junie-polish`, terverifikasi smoke test Playwright
+  (13 cek lolos, 0 error JS) + inspeksi WebStorm headless ulang (bersih).
+  Air TIDAK dipakai (browser personal belum tersedia, cuma Teams) — JANGAN
+  klaim Air. Tulis di Devpost saat submit ulang: "Analyzed with JetBrains
+  WebStorm (built-in code inspections, headless inspect.sh) and polished
+  with Junie CLI (AI Ultimate)".
 
 ## Checklist submit awal — SELESAI 25 Nov 2026 18:09 WIB
 - [x] Video demo di YouTube (publik, 86 dtk, bersuara) — https://youtu.be/C2oIyiykV-I, link dicek live
@@ -71,5 +74,7 @@ Booth mode auto-resets after 15 s of no input. No server, no Wi-Fi needed.
 - [x] Submit → https://devpost.com/software/sky-stack-cloud9-booth-game — banner "Project submitted!" terverifikasi langsung 18:09 WIB
 
 ## Rencana submit ulang (dekat deadline 13 Jan 2027 02:00 WIB)
-- Begitu kode trial Devpost sampai (~2 Des): buka proyek di GUI WebStorm, polish + coba Junie/Air, update methodology/tooling jujur.
-- Perbaiki/tingkatkan game bila ada temuan baru; submit ulang (edit entry yang sama).
+- [x] Kode trial ditebus 1 Des + polish Junie CLI build v6 selesai + demo live v6 terverifikasi.
+- Saat submit ulang: update jawaban tooling Devpost jadi Junie = Yes
+  ("Analyzed with JetBrains WebStorm ... and polished with Junie CLI"),
+  Air tetap No; cek lagi demo link + video live; edit entry yang sama.
